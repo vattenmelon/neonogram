@@ -12,43 +12,11 @@ title_screen:
         ; ---- big 2x logo (chars generated at init) ----
         lda #COL_FILL
         sta txt_color
-        ldx #0
-.lg:    stx zt2
-        txa
-        asl
-        clc
-        adc #11
-        sta cur_col
-        txa
-        asl
-        asl
-        clc
-        adc #CH_LOGO
-        sta zt1                 ; top-left char code
+        lda #11
+        sta lg_col
         lda #2
-        sta cur_row
-        lda zt1
-        jsr put_char
-        inc cur_col
-        lda zt1
-        clc
-        adc #1
-        jsr put_char
-        dec cur_col
-        inc cur_row
-        lda zt1
-        clc
-        adc #2
-        jsr put_char
-        inc cur_col
-        lda zt1
-        clc
-        adc #3
-        jsr put_char
-        ldx zt2
-        inx
-        cpx #9
-        bne .lg
+        sta lg_row
+        jsr draw_logo
         ; ---- subtitle & deco ----
         lda #10
         sta cur_col
@@ -180,6 +148,51 @@ title_screen:
         rts
 
 ; ------------------------------------------------------------
+; draw_logo: 18x2 char big logo at (lg_col, lg_row) in
+; txt_color. Chars were generated at init by make_logo.
+; ------------------------------------------------------------
+!zone draw_logo
+draw_logo:
+        ldx #0
+.lg:    stx zt2
+        txa
+        asl
+        clc
+        adc lg_col
+        sta cur_col
+        txa
+        asl
+        asl
+        clc
+        adc #CH_LOGO
+        sta zt1                 ; top-left char code
+        lda lg_row
+        sta cur_row
+        lda zt1
+        jsr put_char
+        inc cur_col
+        lda zt1
+        clc
+        adc #1
+        jsr put_char
+        dec cur_col
+        inc cur_row
+        lda zt1
+        clc
+        adc #2
+        jsr put_char
+        inc cur_col
+        lda zt1
+        clc
+        adc #3
+        jsr put_char
+        ldx zt2
+        inx
+        cpx #9
+        bne .lg
+        rts
+
+; ------------------------------------------------------------
 ; logo colour shimmer (rows 2-3, cols 11..28)
 ; ------------------------------------------------------------
 !zone shimmer
@@ -203,3 +216,26 @@ title_shimmer:
         rts
 
 cyc_tab: !byte $06,$06,$0e,$0e,$03,$01,$03,$0e
+
+; ------------------------------------------------------------
+; in-game logo shimmer (rows 0-1, cols 3..20)
+; ------------------------------------------------------------
+!zone gshimmer
+game_shimmer:
+        lda frame_lo
+        lsr
+        lsr
+        sta zt1
+        ldx #0
+.s:     txa
+        clc
+        adc zt1
+        and #7
+        tay
+        lda cyc_tab,y
+        sta COLRAM+3,x
+        sta COLRAM+40+3,x
+        inx
+        cpx #18
+        bne .s
+        rts

@@ -144,6 +144,8 @@ quiet      = $4c            ; 1 = suppress sfx during line checks
 run_len    = $4d
 zt5        = $4e
 zt6        = $4f
+lg_col     = $50            ; draw_logo: start column
+lg_row     = $51            ; draw_logo: start row
 kern_ptr   = $fb            ; /$fc (safe for KERNAL save)
 
 ; ------------------------------------------------------------

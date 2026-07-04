@@ -3,7 +3,7 @@
  
 This is the condensed log, for the full log use --verbose or --debug.
  
-Main: random seed was: 0x6a49195d
+Main: random seed was: 0x6a491bc6
 Main: command line was: x64sc -autostart build/neonogram.d64
 Main: VICE system file directory: '/opt/homebrew/Cellar/vice/3.10/share/vice'.
 Main: VICE system file search path: '/Users/erlingreizer/.local/share/vice:/Users/erlingreizer/src/neonogram:/opt/homebrew/Cellar/vice/3.10/share/vice'.
@@ -33,13 +33,13 @@ Hotkeys: parsing default file '/opt/homebrew/Cellar/vice/3.10/share/vice/hotkeys
 Main CPU: 
 Main CPU: starting at ($FFFC).
 Main CPU: RESET.
-VIC-II: VSP Bug: safe channels are: 137. Emulation of memory corruption is disabled.
+VIC-II: VSP Bug: safe channels are: 24567. Emulation of memory corruption is disabled.
 AUTOSTART: Autodetecting image type of `build/neonogram.d64'.
 AUTOSTART: Attached file `build/neonogram.d64' as a disk image.
 AUTOSTART: mounted image is type: 1541, not changing drive.
 AUTOSTART: Resetting drive 8
 AUTOSTART: Resetting the machine to autostart '*'
-VIC-II: VSP Bug: safe channels are: 1456. Emulation of memory corruption is disabled.
+VIC-II: VSP Bug: safe channels are: 1245. Emulation of memory corruption is disabled.
 AUTOSTART: Turning Warp mode on.
 AUTOSTART: `build/neonogram.d64' recognized as disk image.
 Main CPU: RESET.
@@ -57,7 +57,7 @@ Sound: reSID: MOS8580, filter on, sampling rate 48000Hz - resampling, pass to 21
 VSync: Sync reset
 Unit 8: RESET.
 AUTOSTART: Loading program '*'
-AUTOSTART: Entered ROM at $e5cd
+AUTOSTART: Entered ROM at $e5d4
 AUTOSTART: Searching for ...
 AUTOSTART: Loading
 AUTOSTART: Entered ROM at $ea21
@@ -83,8 +83,8 @@ MonitorHeight=502
 MonitorFont="C64 Pro Mono 9"
 Window0Height=643
 Window0Width=720
-Window0Xpos=533
-Window0Ypos=352
+Window0Xpos=569
+Window0Ypos=242
 ExitScreenshotName="/private/tmp/claude-501/-Users-erlingreizer-src-qixy/87da82c2-1d35-43a6-8444-745a7322db84/scratchpad/level8.png"
 SoundDeviceArg="music.wav"
 KeymapSymFile="gtk3_sym_da.vkm"
@@ -99,8 +99,8 @@ AutostartPrgMode=1
 MonitorServer=1
 
 reconstructed commandline options (might be incomplete):
--default -logfile "vice2.log" -saveres -monitorfont "C64 Pro Mono 9" -monitorxpos "1184" -monitorypos "325" -monitorwidth "736" -monitorheight "502" -windowxpos "533" -windowypos "352" -windowwidth "720" -windowheight "643" -exitscreenshot "/private/tmp/claude-501/-Users-erlingreizer-src-qixy/87da82c2-1d35-43a6-8444-745a7322db84/scratchpad/level8.png" -soundarg "music.wav" -keyboardmapping "2" -joydev2 "3" -autostartprgmode "1" -remotemonitor
+-default -logfile "vice2.log" -saveres -monitorfont "C64 Pro Mono 9" -monitorxpos "1184" -monitorypos "325" -monitorwidth "736" -monitorheight "502" -windowxpos "569" -windowypos "242" -windowwidth "720" -windowheight "643" -exitscreenshot "/private/tmp/claude-501/-Users-erlingreizer-src-qixy/87da82c2-1d35-43a6-8444-745a7322db84/scratchpad/level8.png" -soundarg "music.wav" -keyboardmapping "2" -joydev2 "3" -autostartprgmode "1" -remotemonitor
 
 Writing configuration file `/Users/erlingreizer/.config/vice/vicerc'.
-VIC-II: VSP Bug: safe channels are: 1345. Emulation of memory corruption is disabled.
+VIC-II: VSP Bug: safe channels are: 1. Emulation of memory corruption is disabled.
 AudioComponentInstanceDispose

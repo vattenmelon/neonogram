@@ -40,6 +40,7 @@ play_level:
 .loop:  jsr wait_frame
         inc frame_lo
         jsr sfx_update
+        jsr game_shimmer
         jsr cursor_anim
         jsr border_anim
         jsr reveal_update
@@ -146,18 +147,14 @@ level_intro:
 !zone draw_all
 draw_all:
         jsr clear_screen
-        ; header
-        lda #2
-        sta cur_col
-        lda #0
-        sta cur_row
+        ; header: the big title logo, rows 0-1
         lda #COL_FILL
         sta txt_color
-        lda #<txt_header
-        sta ptr_src
-        lda #>txt_header
-        sta ptr_src+1
-        jsr print_str
+        lda #3
+        sta lg_col
+        lda #0
+        sta lg_row
+        jsr draw_logo
         ; vertical separator col 24, rows 1..23
         lda #24
         sta cur_col
@@ -410,8 +407,8 @@ draw_col_clues:
         clc
         adc zt5
         sta cur_col
-        ; clear strip rows 1..grid_top-1
-        lda #1
+        ; clear strip rows 2..grid_top-1 (rows 0-1 hold the logo)
+        lda #2
         sta cur_row
 .c:     lda cur_row
         cmp grid_top
