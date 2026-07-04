@@ -3,8 +3,6 @@
 A futuristic nonogram (picross) puzzle game for the Commodore 64, written
 in 6502 assembly.
 
-![gameplay](build/shot_game4.png)
-
 ## Features
 
 - **50 difficulty-ramped levels** — grids grow from 5×5 up to 15×15 and the
@@ -68,7 +66,8 @@ persist.
 
 `scripts/drive.py` drives an automated end-to-end session (title → play →
 solve → game over → high score entry → disk save) through VICE's remote
-monitor, taking screenshots along the way:
+monitor, taking screenshots along the way (written to `tmp/`, which
+also collects emulator logs and the assembler symbol list):
 
 ```sh
 python3 scripts/drive.py full     # warp-speed full game flow

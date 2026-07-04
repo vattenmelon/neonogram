@@ -31,7 +31,9 @@ def mon(cmds, timeout=5.0):
     return out.decode(errors="replace")
 
 def run_plan(plan, warp=True):
+    os.makedirs("tmp", exist_ok=True)
     args = ["x64sc", "-default", "-remotemonitor",
+            "-logfile", os.path.abspath("tmp/vice.log"),
             "-autostart", os.path.abspath(D64)]
     if warp:
         args.insert(1, "-warp")
@@ -46,9 +48,9 @@ def run_plan(plan, warp=True):
                 mon([f'keybuf "{arg}"'])
                 print(f"keys: {arg!r}")
             elif act == "shot":
-                path = os.path.abspath(f"build/{arg}.png")
+                path = os.path.abspath(f"tmp/{arg}.png")
                 mon([f'screenshot "{path}" 2'])
-                print(f"shot: build/{arg}.png")
+                print(f"shot: tmp/{arg}.png")
         mon(["quit"])
         time.sleep(1.0)
     finally:
