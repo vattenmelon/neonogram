@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEONOGRAM for the Commodore 64</title>
+<meta name="description" content="NEONOGRAM: a futuristic nonogram (picross) for the Commodore 64 in 6502 assembly. 50 procedurally generated levels from 5x5 to 15x15, a rechargeable PULSE SCAN, hex clues, a countdown timer, SID sound effects and disk-saved high scores. Free download (PRG / D64).">
+<meta property="og:title" content="NEONOGRAM for the Commodore 64">
+<meta property="og:description" content="Decode the pattern before the signal drops. A nonogram puzzle in 6502 assembly with procedurally generated boards, a solve-to-recharge scanner, hex clues and an arcade clock.">
+<meta property="og:image" content="https://vattenmelon.github.io/neonogram/screenshots/title.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="boot" aria-label="Commodore 64 boot screen">
+  <div class="boot-inner">
+    <pre class="boot-text" aria-hidden="true">
+    **** COMMODORE 64 BASIC V2 ****
+
+ 64K RAM SYSTEM  38911 BASIC BYTES FREE
+
+READY.
+LOAD"NEONOGRAM",8,1
+
+SEARCHING FOR NEONOGRAM
+LOADING
+READY.
+RUN<span class="cursor">&#9608;</span></pre>
+    <div class="hero">
+      <p class="eyebrow">A 6502 assembly game for the Commodore 64</p>
+      <h1>NEONOGRAM</h1>
+      <p class="lead">A futuristic nonogram &mdash; picross, if you prefer &mdash; on the clock. Fifty procedurally generated boards that grow from 5&times;5 to 15&times;15, hex clues, a countdown that runs out on you, and a <em>pulse scanner</em> that peeks at the hidden picture and recharges only when you solve a line. No two runs are the same.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="neonogram.d64" download>Download .D64</a>
+        <a class="btn" href="neonogram.prg" download>Download .PRG</a>
+        <a class="btn btn-ghost" href="https://github.com/vattenmelon/neonogram">Source on GitHub</a>
+      </div>
+      <p class="fineprint">Runs on a real C64, C128 or Ultimate 64 and in every C64 emulator. <code>LOAD "NEONOGRAM",8,1</code> then <code>RUN</code>. Joystick in port 2 or keyboard.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="Sections">
+  <a href="#screens">Screens</a>
+  <a href="#features">Features</a>
+  <a href="#board">The board</a>
+  <a href="#controls">Controls</a>
+  <a href="#rules">Rules</a>
+  <a href="#run">Run it</a>
+  <a href="#inside">Inside</a>
+</nav>
+
+<main>
+
+<section id="screens" class="section">
+  <h2><span class="tag">01</span> Screens</h2>
+  <p class="section-intro">Every picture below is a straight capture from VICE, scaled with no smoothing &mdash; what you see is what the VIC-II draws.</p>
+
+  <figure class="shot shot-hero">
+    <img src="screenshots/title.png" width="384" height="272" alt="Title screen: a big NEONOGRAM logo in shimmering blues and cyan over CYBER PUZZLE MATRIX, a TOP CODEBREAKERS table of eight three-letter handles with scores, the controls, and PRESS FIRE TO JACK IN.">
+    <figcaption><strong>Title screen.</strong> The logo is built at start-up by pixel-doubling the ROM font into 36 custom characters, then colour-cycled every frame. Below it the eight <em>top codebreakers</em>, loaded from disk if a saved table exists. The moment you press fire the CIA hardware timers are folded into the random seed &mdash; that is where the puzzles come from.</figcaption>
+  </figure>
+
+  <div class="shot-grid">
+    <figure class="shot">
+      <img src="screenshots/intro.png" width="384" height="272" alt="Level card on a black screen: LEVEL 01, GRID 05X05, DECODE THE PATTERN.">
+      <figcaption><strong>Level card.</strong> Every level opens with its number and grid size while a short intro sting plays. Level 1 is 5&times;5; by level 46 it is 15&times;15.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/level1.png" width="384" height="272" alt="A fresh 5x5 board: row and column clues in light blue around a grid of dark-grey dots, the white cursor box top-left, and a HUD on the right with LEVEL 01, SCORE 000000, TIME 079 over a green bar, SCAN with three of five segments lit, LINES 00/10 and the controls.">
+      <figcaption><strong>Fresh board.</strong> Clues sit above and to the left, unfilled cells are faint dots. On the right: score, the clock with its ten-segment bar, the scan gauge (three units to start, five max) and how many of the ten lines are currently satisfied. 5&times;5 gives you 80 seconds.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/scan.png" width="384" height="272" alt="Level 1 in play: one cyan filled cell, an orange X mark, the first column clue dimmed and LINES 01/10, and a 3x3 block of green hollow squares and red diamonds around the cursor where the pulse scan has revealed the answer.">
+      <figcaption><strong>Pulse scan.</strong> One cell filled, one marked with an X, and the first column already satisfied &mdash; its clue has dimmed, the score reads 25 and the scanner has recharged a unit. Then <kbd>S</kbd>: the 3&times;3 around the cursor briefly shows the truth as ghost glyphs, green square for filled, red diamond for empty.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/solved.png" width="384" height="272" alt="The completed 5x5 pattern flashing blue, with LINES 10/10 and the score at 275.">
+      <figcaption><strong>Decoded.</strong> The instant every row and column reads correctly the pattern strobes white, cyan, light blue and blue for a second and a half while the win fanfare plays. Every line pays 25 points the moment it comes true, so most of a level's score is already on the board by now.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/tally.png" width="384" height="272" alt="Tally screen: GRID DECODED!, TIME BONUS 073, SCAN BONUS 250, TOTAL SCORE 000648, PRESS FIRE OR SPACE.">
+      <figcaption><strong>Tally.</strong> Seconds left pay one point each, unused scan energy 50 a unit &mdash; a full five-unit gauge is worth 250 &mdash; and the grid size adds ten points a cell-width. Fire or space moves on, or wait five seconds.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/level25.png" width="384" height="272" alt="Level 25, a 10x10 board with three-digit column clues stacked vertically, a few filled cells, an X mark, a scan ghost, and TIME 227 in the HUD.">
+      <figcaption><strong>Level 25.</strong> Ten by ten, and the clues start stacking. Column clues run top-to-bottom above each column, row clues right-to-left beside each row. Bigger boards get more time &mdash; 230 seconds here &mdash; but the fill density is tightening toward the hardest ~50%.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/level46.png" width="384" height="272" alt="Level 46, a full 15x15 board filling the left of the screen, with a handful of cyan cells and a green-and-red scan ghost near the cursor; TIME 476.">
+      <figcaption><strong>Level 46.</strong> The full 15&times;15 matrix &mdash; the board fills the space right up to the HUD divider. Eight minutes on the clock, thirty lines to satisfy.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/lowtime.png" width="384" height="272" alt="Level 45, a 14x14 board with a row clue reading A1, and in the HUD TIME 005 in red above a red bar.">
+      <figcaption><strong>Signal fading.</strong> Ten seconds out the clock and its bar turn red and every second ticks. Note the first row's clue: <code>A1</code>. Runs of ten to fifteen are printed as single hex digits so a 15-wide board still fits.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/solved15.png" width="384" height="272" alt="A solved 15x15 board flashing cyan, LINES 30/30, score 1379.">
+      <figcaption><strong>15&times;15 decoded.</strong> Any grid that satisfies all the clues counts &mdash; the game checks lines, not a stored answer &mdash; so a generated puzzle can never be unsolvable.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/gameover.png" width="384" height="272" alt="Game over screen: SIGNAL LOST in red, FINAL SCORE 001722, LEVEL REACHED 45, then NEW HIGH SCORE! and HANDLE: Z A P.">
+      <figcaption><strong>Signal lost.</strong> Run out of time and the link drops with a falling SID sweep. If the score ranks in the top eight you type a three-letter handle, keyboard or joystick, and it is written to disk on the spot.</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/hiscore.png" width="384" height="272" alt="Title screen again, with ZAP 001722 now sitting third in the TOP CODEBREAKERS table.">
+      <figcaption><strong>Back to the title.</strong> <code>ZAP</code> at number three. The table lives in a file called <code>HISCORES</code> on the game disk and is read back every boot.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="features" class="section">
+  <h2><span class="tag">02</span> Features</h2>
+  <div class="features">
+    <div class="feature">
+      <h3>Pulse scan</h3>
+      <p>You carry a scanner with limited energy. <kbd>S</kbd> spends one unit to reveal the hidden truth of the 3&times;3 cells around the cursor for about two and a half seconds. Completing a row or column <strong>recharges one unit</strong>. Spend information now, earn it back by playing well; whatever is left at the end of the level pays 50 points a unit.</p>
+    </div>
+    <div class="feature">
+      <h3>No two runs alike</h3>
+      <p>Every board is generated at play time. The random seed is taken from the CIA timers the moment you press fire on the title, and the title loop churns the generator while it waits. The game verifies your grid against the clues, not against its own answer, so every puzzle is solvable by construction.</p>
+    </div>
+    <div class="feature">
+      <h3>Fifty levels, then forever</h3>
+      <p>Grids grow from 5&times;5 to 15&times;15 over fifty levels while the fill density slides from 60% down toward the hardest ~50%. After level 50 the tables clamp and the game continues endlessly at maximum size and difficulty.</p>
+    </div>
+    <div class="feature">
+      <h3>Hex clues</h3>
+      <p>Clue numbers are single characters: <code>1</code>&ndash;<code>9</code>, then <code>A</code> for ten up to <code>F</code> for fifteen. That is what lets a 15&times;15 board with stacked clues fit a 40-column text screen. Lines that already read correctly dim their clues to dark grey.</p>
+    </div>
+    <div class="feature">
+      <h3>Arcade pressure</h3>
+      <p>Each level has 30&nbsp;+&nbsp;2&middot;size&sup2; seconds: 80 for a 5&times;5, 480 for a 15&times;15. A ten-segment bar drains beside the clock; the last ten seconds go red and tick. At zero the signal is lost and the run is over &mdash; there are no lives to fall back on.</p>
+    </div>
+    <div class="feature">
+      <h3>Tap to fill, hold to mark</h3>
+      <p>On the joystick a tap of fire fills a cell and a held fire marks it with an X. Marks are notes to yourself &mdash; they never count against the clues, so you can pencil in the empties nonogram-style and only the cyan cells decide the line.</p>
+    </div>
+    <div class="feature">
+      <h3>SID sound effects, no music</h3>
+      <p>Eleven effects on three voices: cursor blips, a fill thump, a mark click, an error buzz, a line-complete chime, the scan sweep, the level sting, the win fanfare, the low-time tick and a falling &ldquo;connection lost&rdquo;. Between them: silence, as the void intended.</p>
+    </div>
+    <div class="feature">
+      <h3>Saved high scores</h3>
+      <p>The top eight, with three-letter handles, live in a file called <code>HISCORES</code> on drive 8. It is loaded at boot and rewritten whenever a new score ranks. No drive, tape, or a bare PRG? The load and save fail silently and the built-in table is used.</p>
+    </div>
+    <div class="feature">
+      <h3>Six kilobytes</h3>
+      <p>The whole game &mdash; generator, renderer, sound engine, title, disk I/O &mdash; is about 3,400 lines of assembly that assemble to under 6 KB &mdash; 24 blocks on the disk. The 1541 spends longer spinning up than loading it.</p>
+    </div>
+  </div>
+</section>
+
+<section id="board" class="section">
+  <h2><span class="tag">03</span> The board</h2>
+  <div class="roster">
+    <div class="hazard">
+      <h3>Filled cell</h3>
+      <p>A solid cyan block. This is the only thing that counts: a row or column is satisfied when the runs of filled cells, read in order, match its clue. Filling a filled cell empties it again.</p>
+    </div>
+    <div class="hazard">
+      <h3>Mark</h3>
+      <p>An orange X. A note that says &ldquo;definitely empty&rdquo;, exactly as you would pencil on paper. Ignored by the clue check &mdash; a marked cell is an empty cell. Marking again removes it.</p>
+    </div>
+    <div class="hazard">
+      <h3>Scan ghost</h3>
+      <p>For 130 frames after a pulse the 3&times;3 around the cursor shows the answer instead of your grid: a green hollow square where the truth is filled, a red diamond where it is empty. Then the ghost decays and your own cells return.</p>
+    </div>
+    <div class="hazard">
+      <h3>The clock</h3>
+      <p>Counts whole seconds, fifty frames each on PAL. Ten green segments beside it drain one every tenth of the level's time. Under ten seconds both go red and a tick plays each second. On NTSC it runs about 17% fast &mdash; consider it hard mode.</p>
+    </div>
+    <div class="hazard">
+      <h3>Clues</h3>
+      <p>Light blue digits, hex above nine, stacked vertically over columns and laid right-to-left beside rows. A line with no filled cells shows <code>0</code>. Solve a line and its clue dims, the border flashes cyan and a chime plays.</p>
+    </div>
+    <div class="hazard">
+      <h3>Scan gauge</h3>
+      <p>Five little boxes under <code>SCAN</code>, three lit when a level starts. One goes dark per pulse, one lights per line completed, capped at five. Pulsing on an empty gauge just buzzes at you.</p>
+    </div>
+  </div>
+</section>
+
+<section id="controls" class="section">
+  <h2><span class="tag">04</span> Controls</h2>
+  <div class="table-wrap">
+  <table class="controls">
+    <thead><tr><th>Action</th><th>Joystick (port 2)</th><th>Keyboard</th></tr></thead>
+    <tbody>
+      <tr><td>Move cursor</td><td>Stick</td><td>Cursor keys</td></tr>
+      <tr><td>Fill / unfill cell</td><td>Tap fire</td><td><kbd>SPACE</kbd></td></tr>
+      <tr><td>Mark / unmark cell (X)</td><td>Hold fire</td><td><kbd>X</kbd></td></tr>
+      <tr><td>Pulse scan</td><td>&mdash;</td><td><kbd>S</kbd></td></tr>
+      <tr><td>Abort run</td><td>&mdash;</td><td><kbd>Q</kbd> or <kbd>RUN/STOP</kbd></td></tr>
+      <tr><td>Start a game / skip the tally</td><td>Fire</td><td><kbd>SPACE</kbd> or <kbd>RETURN</kbd></td></tr>
+      <tr><td>Enter your handle</td><td>Up/down to pick a letter, fire for the next</td><td>Type it; <kbd>DEL</kbd> back, <kbd>RETURN</kbd> done</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="aside">The stick auto-repeats when held, so long runs are a single push. A fire press of under 13 frames is a tap; anything longer is a hold.</p>
+</section>
+
+<section id="rules" class="section">
+  <h2><span class="tag">05</span> How to play</h2>
+  <div class="rules">
+    <ol>
+      <li><strong>Goal.</strong> Fill cells so that every row and every column matches its clue. A clue of <code>2 1</code> means a run of two filled cells, then at least one gap, then a run of one, in that order. <code>0</code> means the line is empty.</li>
+      <li><strong>Read the board.</strong> Column clues stack downward above each column; row clues sit left of each row. Digits above nine are hex: <code>A</code>&nbsp;=&nbsp;10 &hellip; <code>F</code>&nbsp;=&nbsp;15.</li>
+      <li><strong>Fill and mark.</strong> Tap fire or <kbd>SPACE</kbd> to fill, hold fire or press <kbd>X</kbd> to mark an empty. Only fills count; marks are for your own bookkeeping.</li>
+      <li><strong>Watch the lines.</strong> Each time a line comes to match its clue you get 25 points, a chime, and a unit of scan energy. The clue dims so you can see at a glance what still needs work.</li>
+      <li><strong>Pulse when stuck.</strong> <kbd>S</kbd> spends a unit to reveal the 3&times;3 around the cursor. You start each level with three units and can bank five. Unused units are worth 50 points apiece at the end of the level, so a pulse costs you a little score as well as information.</li>
+      <li><strong>Beat the clock.</strong> When every line is satisfied the level is decoded. When the timer hits zero the signal is lost and the run ends. There is no second chance.</li>
+    </ol>
+    <div class="table-wrap">
+    <table class="controls">
+      <thead><tr><th>Event</th><th>Points</th></tr></thead>
+      <tbody>
+        <tr><td>A row or column comes to match its clue</td><td class="num">25</td></tr>
+        <tr><td>Each second left on the clock at level clear</td><td class="num">1</td></tr>
+        <tr><td>Each unit of scan energy left at level clear</td><td class="num">50</td></tr>
+        <tr><td>Grid size bonus at level clear</td><td class="num">size &times; 10</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="aside">Example: a 10&times;10 cleared with 150 seconds and four scan units in hand pays 20 lines &times; 25 = 500 during play, then 150 + 200 + 100 = 450 at the tally. The score is six digits; the top eight runs are kept.</p>
+
+    <div class="table-wrap">
+    <table class="controls">
+      <thead><tr><th>Levels</th><th>Grid</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>1 &ndash; 5</td><td>5&times;5</td><td class="num">80 s</td></tr>
+        <tr><td>6 &ndash; 10</td><td>6&times;6</td><td class="num">102 s</td></tr>
+        <tr><td>11 &ndash; 15</td><td>7&times;7</td><td class="num">128 s</td></tr>
+        <tr><td>16 &ndash; 20</td><td>8&times;8</td><td class="num">158 s</td></tr>
+        <tr><td>21 &ndash; 24</td><td>9&times;9</td><td class="num">192 s</td></tr>
+        <tr><td>25 &ndash; 28</td><td>10&times;10</td><td class="num">230 s</td></tr>
+        <tr><td>29 &ndash; 32</td><td>11&times;11</td><td class="num">272 s</td></tr>
+        <tr><td>33 &ndash; 36</td><td>12&times;12</td><td class="num">318 s</td></tr>
+        <tr><td>37 &ndash; 40</td><td>13&times;13</td><td class="num">368 s</td></tr>
+        <tr><td>41 &ndash; 45</td><td>14&times;14</td><td class="num">422 s</td></tr>
+        <tr><td>46 &ndash; 50, and on</td><td>15&times;15</td><td class="num">480 s</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="run" class="section">
+  <h2><span class="tag">06</span> Run it</h2>
+  <div class="two-col">
+    <div>
+      <h3>On real hardware</h3>
+      <p>Write <a href="neonogram.d64">neonogram.d64</a> to a floppy, or put it on an SD2IEC / 1541 Ultimate / Pi1541, then:</p>
+      <pre class="c64"><span class="prompt">LOAD "NEONOGRAM",8,1</span>
+SEARCHING FOR NEONOGRAM
+LOADING
+READY.
+<span class="prompt">RUN</span></pre>
+      <p>Run it from the disk rather than a bare PRG if you want your high scores to survive: the table is saved to the same disk as <code>HISCORES</code>. Joystick in port 2, or play on the keyboard. Works on a C64, a C128 in 64 mode, and an Ultimate 64.</p>
+    </div>
+    <div>
+      <h3>In an emulator</h3>
+      <p>Drag <a href="neonogram.prg">neonogram.prg</a> or the D64 onto <a href="https://vice-emu.sourceforge.io/">VICE</a> (<code>x64sc</code>), or autostart it from the command line:</p>
+      <pre class="shell">x64sc neonogram.d64</pre>
+      <p>Any other C64 emulator that loads PRG or D64 files works too. The timer is tuned for PAL; pick a PAL machine model if you want the intended pace.</p>
+    </div>
+  </div>
+
+  <h3>Build from source</h3>
+  <p>Nine source files under <code>src/</code> in <a href="https://sourceforge.net/projects/acme-crossass/">ACME</a> syntax, <code>main.asm</code> at the top. <code>c1541</code> and <code>x64sc</code> from VICE make the disk image and run it.</p>
+  <pre class="shell">git clone https://github.com/vattenmelon/neonogram.git
+cd neonogram
+make            # acme src/main.asm -> build/neonogram.prg, then build/neonogram.d64
+make run        # boot it in x64sc
+make test       # scripted end-to-end session through VICE's remote monitor</pre>
+  <p><code>scripts/drive.py</code> is the test harness: it plays a whole game &mdash; title, solve, game over, handle entry, disk save &mdash; by injecting keys through the monitor and screenshotting as it goes. The pictures on this page were taken the same way. In-game, <kbd>@</kbd> auto-solves the level and <kbd>*</kbd> drains the timer to six seconds, for when you need to test the ending.</p>
+</section>
+
+<section id="inside" class="section">
+  <h2><span class="tag">07</span> Under the hood</h2>
+  <p class="section-intro">About 3,400 lines of 6502 assembly in text mode with one hardware sprite, loading at <code>$0801</code> and finishing under <code>$2000</code>. The assembler refuses to build if the code ever grows into the character set at <code>$3800</code>.</p>
+  <div class="inside-grid">
+    <div class="inside">
+      <h3>Generation and clues</h3>
+      <p>The target grid is rolled cell by cell against a per-level density from a 50-entry table (60% sliding to 48%), then row and column clues are computed by run-length. The player's grid is checked the same way after every change, so &ldquo;solved&rdquo; means <em>your clues equal the puzzle's clues</em> &mdash; never a byte-for-byte match with the target.</p>
+    </div>
+    <div class="inside">
+      <h3>Entropy from the CIAs</h3>
+      <p>A 16-bit xorshift-style generator is seeded with a constant, churned once per frame on the title screen, then XORed with CIA&nbsp;1 timer A and the frame counter when fire is pressed. Human reaction time on a 1&nbsp;MHz clock is plenty of entropy; a zero seed is patched to keep the generator alive.</p>
+    </div>
+    <div class="inside">
+      <h3>A logo from the ROM font</h3>
+      <p>At start-up the uppercase ROM character set is copied to RAM at <code>$3800</code>, seven cell glyphs are patched in, and the nine letters of the logo are blown up 2&times; through a nibble-doubling table into 36 new characters. The title and in-game headers both draw those, colour-cycled from an eight-entry palette every four frames.</p>
+    </div>
+    <div class="inside">
+      <h3>One sprite, no interrupts</h3>
+      <p>The cursor is sprite 0, parked in the cassette buffer at <code>$0340</code>, its colour cycling every frame. The game installs no interrupt of its own: it syncs each frame by polling the raster register and lets the KERNAL's IRQ keep scanning the keyboard for <code>GETIN</code>. RESTORE is trapped with a bare <code>RTI</code>.</p>
+    </div>
+    <div class="inside">
+      <h3>Streamed SID effects</h3>
+      <p>Each effect is a byte stream: attack/decay, sustain/release, then one (control, frequency) pair per frame, with a zero control byte as terminator that leaves the gate as it was so the release rings out. Effects are bound to fixed voices &mdash; three can play at once &mdash; and a per-frame updater advances the three pointers.</p>
+    </div>
+    <div class="inside">
+      <h3>BCD scoring</h3>
+      <p>The score is three bytes of packed BCD, added in decimal mode, so printing it is a nibble split rather than a divide. Time bonuses come in as 16-bit binary and go through a small binary-to-BCD routine; the scan bonus is just <code>$50</code> added <em>n</em> times.</p>
+    </div>
+    <div class="inside">
+      <h3>Memory map</h3>
+      <p>Code and data from <code>$0801</code> (BASIC stub <code>SYS 2061</code>). Character set at <code>$3800</code>. Both grids, clue tables and line state at <code>$C000</code>; the high-score table at <code>$CF00</code> with a two-byte magic so a stale or foreign file is rejected. None of that RAM is in the PRG, which is why the file is under 6 KB.</p>
+    </div>
+    <div class="inside">
+      <h3>Disk I/O that never complains</h3>
+      <p><code>HISCORES</code> is read with KERNAL <code>LOAD</code> at boot and written with <code>SAVE</code> as <code>@0:HISCORES</code> so it replaces itself in place. Error returns are ignored and KERNAL messages are switched off, so the game runs identically from tape, a bare PRG or a drive that is switched off.</p>
+    </div>
+    <div class="inside">
+      <h3>Rendering budget</h3>
+      <p>Everything is plain text mode: a 40&times;25 screen at <code>$0400</code> with custom glyphs for cells, ghosts and gauge segments. Changing a cell redraws that one cell and re-checks only its row and its column; a scan redraws just the clipped 3&times;3 ghost area when it appears and again when it decays. Even a 15&times;15 board updates well within the frame.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="foot-c64">2026 - VATTENMELON &nbsp;&middot;&nbsp; CODED BY CLAUDE</p>
+  <p>Free software for educational and entertainment purposes. Source, issues and pull requests at <a href="https://github.com/vattenmelon/neonogram">github.com/vattenmelon/neonogram</a>.</p>
+  <p>Also by Vattenmelon: <a href="https://vattenmelon.github.io/qixy/">QIXY</a> and <a href="https://vattenmelon.github.io/chinesecheckers/">Chinese Checkers</a>.</p>
+</footer>
+
+</body>
+</html>
